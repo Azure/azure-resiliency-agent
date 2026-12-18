@@ -6,7 +6,12 @@
 
 Azure Resiliency Agent helps you understand Azure resiliency, assess an application architecture,
 generate new zone-resilient infrastructure as code, and review existing Bicep, ARM JSON, or
-Terraform before deployment.
+Terraform before deployment. It also inspects deployed zonal posture, checks enablement readiness,
+performs confirmed supported zonal updates, generates existing-resource remediation or replacement
+scaffolds, and manages ordinary Azure Service Groups, zonal-resiliency goals, goal-resource
+participation, SLIs, Standard Usage Plans, and supported Azure Backup and recovery workflows.
+It also inspects and checks Stay Resilient zone-down drills and Recovery Plans and performs their
+supported confirmed configuration changes.
 
 The plugin combines a GitHub Copilot agent with the authoritative Azure Resiliency tools in Azure
 MCP. The agent gathers repository context and orchestrates the workflow; the hosted Azure
@@ -120,7 +125,7 @@ After installation:
 
 ## What's included
 
-The plugin provides one customer-facing agent backed by seven Azure MCP tools.
+The plugin provides one customer-facing agent backed by twenty-six Azure MCP tools.
 
 | Azure MCP tool | What it does |
 | --- | --- |
@@ -131,6 +136,25 @@ The plugin provides one customer-facing agent backed by seven Azure MCP tools.
 | `resiliencyagent_bicep_review` | Reviews existing Bicep, local modules, and parameter files and returns corrected content. |
 | `resiliencyagent_arm_review` | Reviews existing ARM JSON templates and parameter files and returns corrected content. |
 | `resiliencyagent_terraform_review` | Reviews existing Terraform root modules, local child modules, variables, and provider constraints and returns corrected content. |
+| `resiliencyagent_goals_get` | Reads goal assignments, cross-Service Group goal status, goal-resource participation, and Availability or Latency SLIs. |
+| `resiliencyagent_goals_manage` | Assigns or deletes a zonal-resiliency goal, attaches SLIs, includes or excludes resources, and refreshes goal resources with confirmation. |
+| `resiliencyagent_usageplan_get` | Lists or finds Usage Plans and checks Service Group enrollment status. |
+| `resiliencyagent_usageplan_manage` | Creates or attaches a Standard Usage Plan with backend-owned confirmation. |
+| `resiliencyagent_servicegroup_get` | Reads Service Group existence, metadata, criticality, child-group state, and members. |
+| `resiliencyagent_servicegroup_manage` | Creates Service Groups, adds validated resources or scopes, nests groups, and updates criticality with confirmation. |
+| `resiliencyagent_zonalresiliency_get` | Reads deployed zonal posture, compares Service Groups, shows resource details, and checks enablement readiness. |
+| `resiliencyagent_zonalresiliency_manage` | Enables zonal resiliency on supported existing resources through backend-owned prerequisite checks and confirmation. |
+| `resiliencyagent_zonalresiliency_generate` | Generates but does not deploy existing-resource remediation scripts or replacement-resource scaffolds. |
+| `resiliencyagent_discovery_get` | Lists Discovery Agents, checks Reader access, and inspects saved discoveries, boundary reports, and unchanged arrangements. |
+| `resiliencyagent_discovery_manage` | Creates Discovery Agents, assigns Reader access, runs fresh discovery, and creates or edits arrangements with confirmation. |
+| `resiliencyagent_discovery_execute` | Executes the latest persisted Discovery Service Group arrangement only after distinct backend confirmation. |
+| `resiliencyagent_dataresiliency_get` | Assesses Azure Backup and Azure Site Recovery (ASR) coverage, posture, alerts, jobs, eligibility, troubleshooting, restore guidance, and portal handoffs. |
+| `resiliencyagent_dataresiliency_manage` | Orchestrates supported guided Azure Backup changes through backend validation, sequencing, and confirmation. |
+| `resiliencyagent_dataresiliency_generate` | Generates but never executes customer-run Azure Backup scripts and ARM, Bicep, or Terraform automation. |
+| `resiliencyagent_drills_get` | Lists, compares, diagnoses, resyncs, and validates Stay Resilient zone-down drills without executing them. |
+| `resiliencyagent_drills_manage` | Creates and configures drills, resources, monitoring, settings, prerequisites, and run notes with confirmation. |
+| `resiliencyagent_recoveryplans_get` | Lists, compares, diagnoses, checks, and validates Recovery Plans, resources, recovery groups, and jobs without executing recovery. |
+| `resiliencyagent_recoveryplans_manage` | Creates and configures Recovery Plans, recovery groups, resources, protection choices, and prerequisites with confirmation. |
 
 ## Common workflows
 
@@ -184,6 +208,175 @@ For file-based reviews, the agent:
 4. Presents the findings and returned files for your review.
 5. Applies corrected content to an existing file only when the mapping is unambiguous.
 
+### Inspect or manage a zonal-resiliency goal
+
+Name the exact Service Group and requested operation:
+
+```text
+Show the goal assignment status and resource participation for ContosoAppFleetSG.
+```
+
+```text
+Assign a zonal-resiliency goal to ContosoAppFleetSG.
+```
+
+The backend asks for explicit confirmation before supported mutations. Cross-Service Group status
+reads are supported, but cross-Service Group mutations and non-zonal goals are not.
+
+### Inspect deployed zonal posture
+
+Name the Service Group, resource, resource type, resource group, or subscription:
+
+```text
+Show the zonal-resiliency posture of Service Group ContosoAppFleetSG.
+```
+
+```text
+Can zone redundancy be enabled on this Azure resource ID?
+```
+
+The agent validates the scope, retrieves the required summary and resource details, and returns
+authoritative posture and prerequisite artifacts. A complete Service Group assessment can also
+include goal, SLI, risk, recommendation, drill, recovery-plan, and application-health context.
+
+### Enable zonal resiliency
+
+```text
+Enable zone redundancy on this Azure resource ID.
+```
+
+The backend determines whether the resource supports a direct update, checks prerequisites, and asks
+for explicit confirmation when required. The agent never confirms a mutation for you.
+
+### Generate zonal-resiliency scripts
+
+For an existing resource:
+
+```text
+Generate a PowerShell script to enable zone redundancy on this Azure resource ID.
+```
+
+For a replacement based on an existing resource:
+
+```text
+Generate Bicep for a zone-resilient replacement of this existing NAT Gateway.
+```
+
+The agent asks for missing non-secret values and returns the generated files without deploying them.
+Use the general infrastructure-as-code generation workflow for resources created from scratch.
+
+### Inspect or manage a Service Group
+
+```text
+Show the members and criticality of ContosoAppFleetSG.
+```
+
+```text
+Create a root Service Group named contoso-prod with these validated resource IDs.
+```
+
+Ordinary creation, resource addition, direct scopes, nesting, and criticality updates are supported.
+
+### Discover an application and plan Service Groups
+
+Inspect previous saved discoveries without running discovery again:
+
+```text
+List the previous saved application discoveries for my subscription.
+```
+
+Run a fresh discovery or edit the proposed arrangement:
+
+```text
+The Discovery Agent is already configured. Run a fresh discovery and create a proposed Service
+Group arrangement.
+```
+
+Execute only after reviewing the saved arrangement:
+
+```text
+Execute the latest persisted Discovery Service Group arrangement.
+```
+
+The backend owns Discovery Agent and Reader setup, validation, planning, and confirmation. The
+initial execution request is not approval to write Azure. Discovery reports and arrangement
+artifacts preserve their authoritative content, Azure Portal links, cards, and accordions. Local
+filenames use Azure MCP's standard safe-name sanitization.
+
+### Inspect or manage a Standard Usage Plan
+
+```text
+Show whether ContosoAppFleetSG is enrolled in a Standard Usage Plan.
+```
+
+```text
+Create a Standard Usage Plan named contoso-resilience in the specified subscription and resource
+group, then attach ContosoAppFleetSG.
+```
+
+Usage Plans are needed only for premium recovery-plan and drill capabilities. Goals,
+recommendations, and zonal-resiliency insights do not require one.
+
+### Assess Azure Backup and recovery posture
+
+```text
+Assess Azure Backup protected-versus-unprotected coverage for Service Group ContosoAppFleetSG.
+```
+
+```text
+Why are Azure Backup jobs failing across this subscription in the last 7 days?
+```
+
+The agent can assess Backup and ASR alerts, jobs, vaults, policies, protected items, protection
+coverage, recovery-point health, retention, and security posture. It can evaluate Azure VM Backup
+eligibility, explain datasource-specific restore options, troubleshoot failed jobs from returned
+evidence, and provide verified portal guidance for non-VM Backup and ASR workflows.
+
+### Orchestrate supported Azure Backup changes
+
+```text
+Assess and safely enable Azure VM Backup for these VMs, including compatible vault and policy
+selection and disk choices.
+```
+
+Exact values already supplied by the user remain valid inputs, but they do not bypass eligibility,
+compatibility validation, consequence disclosure, or backend confirmation. Native protection
+enablement is currently limited to supported Azure VM Backup scenarios. The plugin does not execute
+ASR configuration, restore operations, or non-VM native Backup enablement.
+
+### Generate Azure Backup automation
+
+```text
+Generate Terraform to configure Azure VM Backup without deploying it.
+```
+
+Supported output includes Azure CLI, native PowerShell, REST, ARM JSON, Bicep, and Terraform for
+supported Azure VM Backup scenarios. The agent can also generate failed-job retrigger scripts and
+confirmed vault-deletion scripts. Generated automation is returned for customer review and is never
+executed or deployed by the plugin.
+
+### Inspect and configure Stay Resilient drills
+
+```text
+Explain why drill ZonalDrill-Contoso on Service Group ContosoAppFleetSG is not ready.
+```
+
+The agent can inspect drills, resources, runs, monitoring, dependencies and readiness, submit
+resync-readiness or execution-validation checks, and attach the complete supporting list. It can
+create or update drill configuration after showing the exact proposed change and receiving explicit
+confirmation. Drill execution and deletion remain Azure Portal workflows.
+
+### Inspect and configure Recovery Plans
+
+```text
+Show why Recovery Plan ContosoRecoveryPlan is not ready and list its resources in recovery order.
+```
+
+The agent can inspect Recovery Plans, resources, protection choices, recovery groups, jobs and
+readiness, and can validate operations without executing them. It can create or update supported
+plan configuration after explicit confirmation. Failover, reprotect, failback, finalize, job
+resume or retry, and deletion remain Azure Portal workflows.
+
 ## Using local files
 
 When an assessment or template review needs a local file, the agent shows you the file it wants to
@@ -202,12 +395,28 @@ Depending on the request, the Azure Resiliency service may return:
 - A detailed recommendation report.
 - New Bicep, ARM JSON, or Terraform.
 - Corrected content for existing infrastructure-as-code files.
+- Service Group member and resource-resolution reports.
+- Goal-status and goal-resource participation reports.
+- Zonal-posture, enablement-readiness, and enablement-results reports.
+- Full Service Group assessment reports.
+- Existing-resource zonal-remediation or replacement scripts.
+- Azure Backup and ASR assessment tables, protection coverage reports, and charts.
+- Azure Backup eligibility and configuration-status reports.
+- Azure Backup Azure CLI, PowerShell, REST, ARM JSON, Bicep, and Terraform automation.
+- Failed-job retrigger and vault-deletion scripts.
+- Complete Stay Resilient drill, run, resource, Recovery Plan, recovery-group, and recovery-job lists.
+- Stay Resilient readiness, validation, prerequisite, and configuration results.
 - Suggested next steps for continuing the same conversation.
 
-When a detailed recommendation report is returned, the agent preserves its exact content in the
-workspace under `azure-resiliency/` and provides a clickable link. Generated and corrected templates
-are presented through native file and diff workflows so you can review them before committing or
-deploying anything.
+New generated files, detailed reports, and structured Service Group and Goals results are preserved
+as timestamped artifact sets under `azure-resiliency/`. Multi-file templates keep their canonical
+filenames and relative references in one folder. Corrected review content is applied to matching
+existing files without creating duplicate source copies. Structured results use readable Markdown
+with absolute Azure Portal links, and the agent provides clickable file links for review.
+Stay Resilient complete lists use the `stay-resilient` artifact family and retain the authoritative
+`FullList.md` filename.
+Completed backend responses carry an authoritative presentation policy. The plugin presents those
+responses verbatim and never acts on suggested next steps without a new explicit user selection.
 
 ## Example prompts
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "azure-resiliency-agent",
-  "version": "0.1.1",
-  "description": "Validate Azure application architectures and infrastructure-as-code for resiliency gaps, generate new resilient templates, and review existing templates.",
+  "version": "0.1.3",
+  "description": "Assess Azure resiliency and data protection, inspect and configure deployed zonal, Backup, drill, and Recovery Plan posture, discover Azure applications, generate and review infrastructure-as-code, and manage Service Groups, goals, and Usage Plans.",
   "author": {
     "name": "Microsoft Azure",
     "url": "https://azure.microsoft.com"
@@ -26,6 +26,20 @@
     "pre-deployment",
     "bicep",
     "arm-templates",
-    "terraform"
+    "terraform",
+    "service-groups",
+    "application-discovery",
+    "discovery-agents",
+    "service-group-arrangements",
+    "resiliency-goals",
+    "usage-plans",
+    "data-resiliency",
+    "azure-backup",
+    "azure-site-recovery",
+    "backup-automation",
+    "stay-resilient",
+    "resilience-drills",
+    "recovery-plans",
+    "recovery-readiness"
   ]
 }
